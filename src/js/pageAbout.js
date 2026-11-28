@@ -14,7 +14,20 @@ export class PageAbout {
       String(controller?.scriptURL),
       main,
     );
+
+    await this.#showCacheInfo(main);
   }
 
   // INTERNAL METHODS
+
+  /**
+   * @param {Element} parent
+   */
+  static async #showCacheInfo(parent) {
+    hdom.createTextElement("h2", "centered", "Caches", parent);
+
+    for (const cacheName of await window.caches.keys()) {
+      hdom.createTextElement("div", "centered", cacheName, parent);
+    }
+  }
 }
