@@ -9,6 +9,11 @@ export default defineConfig({
     outDir: "../public",
     rolldownOptions: {
       output: {
+        assetFileNames: (file) => {
+          return file.originalFileNames[0] === "manifest.webmanifest"
+            ? `[name].[ext]`
+            : `[name]-[hash].[ext]`;
+        },
         entryFileNames: (file) => {
           // Don't hash service worker name (see https://web.dev/articles/service-worker-lifecycle#avoid-url-change).
           return file.facadeModuleId?.endsWith("/sw.js")
