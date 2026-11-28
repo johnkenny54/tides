@@ -1,5 +1,6 @@
 import { hdom } from "@htmltools/hdom";
 import { PageNearbyStationList } from "./pageNearbyStationList.js";
+import { PageAbout } from "./pageAbout.js";
 
 /**
  * @typedef {{
@@ -15,5 +16,10 @@ hdom.addEventListener("menu-link-home", "click", async (e) => {
   e.preventDefault();
   await PageNearbyStationList.createPage();
 });
+hdom.addEventListener("menu-link-about", "click", async (e) => {
+  e.preventDefault();
+  await PageAbout.createPage();
+});
 
-await PageNearbyStationList.createPage();
+await PageAbout.createPage();
+// await PageNearbyStationList.createPage();
