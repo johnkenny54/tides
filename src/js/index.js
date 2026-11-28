@@ -21,5 +21,4 @@ hdom.addEventListener("menu-link-about", "click", async (e) => {
   await PageAbout.createPage();
 });
 
-await PageAbout.createPage();
-// await PageNearbyStationList.createPage();
+await PageNearbyStationList.createPage();
