@@ -9,3 +9,23 @@ test("getDistanceKM()", () => {
     141.9,
   );
 });
+
+test("getBBoxAround()", () => {
+  const p1 = [-120, 37];
+  const dist = 10;
+  const bbox = GeoUtils.getBBoxAround(p1, dist);
+
+  expect(
+    MathUtils.roundDecimals(
+      GeoUtils.getDistanceKM(p1, [p1[0], GeoUtils.getBBoxSouth(bbox)]),
+      3,
+    ),
+  ).toBe(dist);
+
+  expect(
+    MathUtils.roundDecimals(
+      GeoUtils.getDistanceKM(p1, [p1[0], GeoUtils.getBBoxNorth(bbox)]),
+      3,
+    ),
+  ).toBe(dist);
+});
