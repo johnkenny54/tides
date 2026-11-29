@@ -1,5 +1,6 @@
 import { hdom } from "@htmltools/hdom";
 import { VERSION } from "./version.js";
+import { Logger } from "./logger.js";
 
 export class PageAbout {
   static async createPage() {
@@ -16,6 +17,7 @@ export class PageAbout {
     );
 
     await this.#showCacheInfo(main);
+    await this.#showLogInfo(main);
   }
 
   // INTERNAL METHODS
@@ -28,6 +30,20 @@ export class PageAbout {
 
     for (const cacheName of await window.caches.keys()) {
       hdom.createTextElement("div", "centered", cacheName, parent);
+    }
+  }
+
+  /**
+   * @param {Element} parent
+   */
+  static async #showLogInfo(parent) {
+    hdom.createTextElement("h2", "centered", "Log", parent);
+
+    const entries = Logger.getEntries();
+    const eEntries = hdom.createElement("div", {}, parent);
+    for (let index = entries.length - 1; index >= 0; index--) {
+      const element = entries[index];
+      hdom.createTextElement("div", {}, element.message, eEntries);
     }
   }
 }

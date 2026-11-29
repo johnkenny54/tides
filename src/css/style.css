@@ -9,6 +9,10 @@ body {
   background-color: aqua;
 }
 
+h2 {
+  margin-bottom: .5rem;
+}
+
 /* Menu */
 
 nav {
@@ -36,7 +40,8 @@ main {
 
 .centered {
   width: fit-content;
-  margin: auto;
+  margin-left: auto;
+  margin-right: auto;
 }
 
 .grid {
