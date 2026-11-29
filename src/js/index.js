@@ -1,6 +1,7 @@
 import { hdom } from "@htmltools/hdom";
 import { PageNearbyStationList } from "./pageNearbyStationList.js";
 import { PageAbout } from "./pageAbout.js";
+import { Logger } from "./logger.js";
 
 /**
  * @typedef {{
@@ -10,7 +11,7 @@ import { PageAbout } from "./pageAbout.js";
  * }} StationData
  */
 
-await navigator.serviceWorker.register("./sw.js", { type: "module" });
+await registerServiceWorker();
 
 hdom.addEventListener("menu-link-home", "click", async (e) => {
   e.preventDefault();
@@ -22,3 +23,14 @@ hdom.addEventListener("menu-link-about", "click", async (e) => {
 });
 
 await PageNearbyStationList.createPage();
+
+async function registerServiceWorker() {
+  const reg = await navigator.serviceWorker.register("./sw.js", {
+    type: "module",
+  });
+  let message = "service worker state unknown";
+  if (reg.active !== null) {
+    message = `${reg.active.scriptURL} is ${reg.active.state}`;
+  }
+  Logger.log("register: " + message);
+}
