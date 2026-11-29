@@ -40,10 +40,23 @@ export class PageAbout {
     hdom.createTextElement("h2", "centered", "Log", parent);
 
     const entries = Logger.getEntries();
-    const eEntries = hdom.createElement("div", {}, parent);
+    const eEntries = hdom.createElement(
+      "div",
+      { id: "log-entries", class: "centered grid" },
+      parent,
+    );
     for (let index = entries.length - 1; index >= 0; index--) {
       const element = entries[index];
+
       hdom.createTextElement("div", {}, element.message, eEntries);
+
+      const date = Temporal.ZonedDateTime.from(element.time);
+      hdom.createTextElement(
+        "div",
+        {},
+        date.toPlainDateTime().toString({ fractionalSecondDigits: 0 }),
+        eEntries,
+      );
     }
   }
 }

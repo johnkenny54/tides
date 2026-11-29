@@ -30,7 +30,8 @@ async function registerServiceWorker() {
   });
   let message = "service worker state unknown";
   if (reg.active !== null) {
-    message = `${reg.active.scriptURL} is ${reg.active.state}`;
+    const url = new URL(reg.active.scriptURL);
+    message = `${url.pathname} is ${reg.active.state}`;
   }
   Logger.log("register: " + message);
 }

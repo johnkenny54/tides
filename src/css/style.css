@@ -49,6 +49,12 @@ main {
   gap: .25rem 1rem;
 }
 
+/* Page: About */
+
+div#log-entries {
+  grid-template-columns: max-content max-content;
+}
+
 /* Page: Station List */
 
 div#stations {
