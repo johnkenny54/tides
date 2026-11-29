@@ -1,7 +1,7 @@
 {
   "name": "Tides",
   "start_url": "/tides",
-  "display": "fullscreen",
+  "display": "standalone",
   "icons": [
     {
       "src": "/tides/img/icon-512x512.png",

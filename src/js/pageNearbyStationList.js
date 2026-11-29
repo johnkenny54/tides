@@ -5,6 +5,7 @@ import { Settings } from "./settings.js";
 import { Units } from "./units.js";
 import { DateUtils } from "./dateUtils.js";
 import { GeoUtils } from "./geoUtils.js";
+import { Logger } from "./logger.js";
 
 export class PageNearbyStationList {
   static async createPage() {
@@ -45,7 +46,12 @@ export class PageNearbyStationList {
    */
   static async #showNearbyStations(currentCoords) {
     const current = [currentCoords.longitude, currentCoords.latitude];
+
+    const d1 = Temporal.Now.instant().epochMilliseconds;
     const allStations = await NOAA.getStationList();
+    Logger.log(
+      `station list retrieval time is ${Temporal.Now.instant().epochMilliseconds - d1}ms`,
+    );
 
     const ms = Settings.getMeasurementSystem();
     const distUnits = ms === "US" ? "mi" : "km";
@@ -53,6 +59,8 @@ export class PageNearbyStationList {
 
     /** @type {{dist:number,station:import('./noaa.js').NOAAStationData}[]} */
     const nearbyStations = [];
+    const d2 = Temporal.Now.instant().epochMilliseconds;
+
     for (const station of allStations) {
       const dist = GeoUtils.getDistanceKM(current, [
         station.getLongitude(),
@@ -62,7 +70,9 @@ export class PageNearbyStationList {
         nearbyStations.push({ dist: dist, station: station });
       }
     }
-
+    Logger.log(
+      `station list filter time is ${Temporal.Now.instant().epochMilliseconds - d2}ms`,
+    );
     nearbyStations.sort((a, b) => a.dist - b.dist);
 
     // Cache high/low data for nearby stations.
