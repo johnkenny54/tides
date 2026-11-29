@@ -22,10 +22,12 @@ const CACHE_NAME = `tides-${VERSION}`;
 addEventListener("message", (event) => {
   switch (event.data) {
     case "getVersion":
-      event.source.postMessage({
-        respondingTo: event.data,
-        response: CACHE_NAME,
-      });
+      if (event.source) {
+        event.source.postMessage({
+          respondingTo: event.data,
+          response: CACHE_NAME,
+        });
+      }
       return;
   }
   console.log(`service worker received unknown message "${event.data}"`);

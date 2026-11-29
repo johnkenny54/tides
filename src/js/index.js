@@ -2,6 +2,7 @@ import { hdom } from "@htmltools/hdom";
 import { PageNearbyStationList } from "./pageNearbyStationList.js";
 import { PageAbout } from "./pageAbout.js";
 import { Logger } from "./logger.js";
+import { VERSION } from "./version.js";
 
 /**
  * @typedef {{
@@ -25,6 +26,8 @@ hdom.addEventListener("menu-link-about", "click", async (e) => {
 await PageNearbyStationList.createPage();
 
 async function registerServiceWorker() {
+  Logger.log(`index.js version ${VERSION}`);
+
   navigator.serviceWorker.addEventListener("message", (event) => {
     switch (event.data.respondingTo) {
       case "getVersion":
@@ -48,6 +51,9 @@ async function registerServiceWorker() {
   if (reg.active !== null) {
     const url = new URL(reg.active.scriptURL);
     message = `${url.pathname} is ${reg.active.state}`;
+  } else if (reg.installing !== null) {
+    const url = new URL(reg.installing.scriptURL);
+    message = `${url.pathname} is ${reg.installing.state}`;
   }
   Logger.log("register: " + message);
 }
