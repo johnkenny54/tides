@@ -28,4 +28,18 @@ test("getBBoxAround()", () => {
       3,
     ),
   ).toBe(dist);
+
+  expect(
+    MathUtils.roundDecimals(
+      GeoUtils.getDistanceKM(p1, [GeoUtils.getBBoxWest(bbox), p1[1]]),
+      3,
+    ),
+  ).toBe(dist);
+
+  expect(
+    MathUtils.roundDecimals(
+      GeoUtils.getDistanceKM(p1, [GeoUtils.getBBoxEast(bbox), p1[1]]),
+      3,
+    ),
+  ).toBe(dist);
 });

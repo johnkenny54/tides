@@ -10,12 +10,30 @@ export class GeoUtils {
     const phiMid = MathUtils.degToRadian(point[1]);
     const K1 = this.#getK1(phiMid);
     const deltaPhi = distance / K1;
+    const K2 = this.#getK2(phiMid);
+    const deltaLambda = distance / K2;
     return [
-      point[0] - 1,
+      point[0] - deltaLambda,
       point[1] - deltaPhi,
-      point[0] + 1,
+      point[0] + deltaLambda,
       point[1] + deltaPhi,
     ];
+  }
+
+  /**
+   * @param {import("geojson").BBox} bbox
+   * @returns {number}
+   */
+  static getBBoxEast(bbox) {
+    return bbox[2];
+  }
+
+  /**
+   * @param {import("geojson").BBox} bbox
+   * @returns {number}
+   */
+  static getBBoxNorth(bbox) {
+    return bbox[3];
   }
 
   /**
@@ -30,8 +48,8 @@ export class GeoUtils {
    * @param {import("geojson").BBox} bbox
    * @returns {number}
    */
-  static getBBoxNorth(bbox) {
-    return bbox[3];
+  static getBBoxWest(bbox) {
+    return bbox[0];
   }
 
   /**
@@ -48,10 +66,7 @@ export class GeoUtils {
     const K1 = this.#getK1(phiMid);
     const deltaPhi = phi2 - phi1;
 
-    const K2 =
-      111.41513 * Math.cos(phiMid) -
-      0.09455 * Math.cos(3 * phiMid) +
-      0.00012 * Math.cos(5 * phiMid);
+    const K2 = this.#getK2(phiMid);
 
     const K1dp = K1 * deltaPhi;
     const K2dl = K2 * (p2[0] - p1[0]);
@@ -68,6 +83,18 @@ export class GeoUtils {
   static #getK1(phiMid) {
     return (
       111.13209 - 0.56605 * Math.cos(2 * phiMid) + 0.0012 * Math.cos(4 * phiMid)
+    );
+  }
+
+  /**
+   * @param {number} phiMid latitude in radians
+   * @returns {number}
+   */
+  static #getK2(phiMid) {
+    return (
+      111.41513 * Math.cos(phiMid) -
+      0.09455 * Math.cos(3 * phiMid) +
+      0.00012 * Math.cos(5 * phiMid)
     );
   }
 }
