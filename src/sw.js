@@ -36,6 +36,9 @@ addEventListener("message", (event) => {
 self.addEventListener("install", (e) => {
   /** @type {ExtendableEvent} */ (/** @type {unknown} */ (e)).waitUntil(
     (async () => {
+      // @ts-ignore
+      self.skipWaiting();
+
       // Delete existing cache if present.
       await caches.delete(CACHE_NAME);
 
