@@ -3,12 +3,15 @@ import { NOAA } from "./noaa.js";
 import { Settings } from "./settings.js";
 import { Units } from "./units.js";
 import { DateUtils } from "./dateUtils.js";
+import { GenericPage } from "./genericPage.js";
 
-export class PageStation {
+export class PageStation extends GenericPage {
   /**
    * @param {string} stationId
    */
   static async createPage(stationId) {
+    this.saveLastPage([stationId]);
+
     const main = hdom.removeChildren("main");
 
     const station = await NOAA.getStationData(stationId);

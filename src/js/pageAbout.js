@@ -1,9 +1,11 @@
 import { hdom } from "@htmltools/hdom";
 import { VERSION } from "./version.js";
 import { Logger } from "./logger.js";
+import { GenericPage } from "./genericPage.js";
 
-export class PageAbout {
+export class PageAbout extends GenericPage {
   static async createPage() {
+    this.saveLastPage();
     const main = hdom.removeChildren("main");
 
     hdom.createTextElement("h1", "centered", `Version ${VERSION}`, main);

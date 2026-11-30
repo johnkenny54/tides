@@ -3,6 +3,8 @@ import { PageNearbyStationList } from "./pageNearbyStationList.js";
 import { PageAbout } from "./pageAbout.js";
 import { Logger } from "./logger.js";
 import { VERSION } from "./version.js";
+import { GenericPage } from "./genericPage.js";
+import { PageStation } from "./pageStation.js";
 
 /**
  * @typedef {{
@@ -23,7 +25,25 @@ hdom.addEventListener("menu-link-about", "click", async (e) => {
   await PageAbout.createPage();
 });
 
-await PageNearbyStationList.createPage();
+const lpStr = localStorage.getItem(GenericPage.KEY_LAST_PAGE) ?? "{}";
+let lp;
+try {
+  lp = JSON.parse(lpStr);
+} catch {
+  lp = {};
+}
+
+switch (lp.name) {
+  case "PageAbout":
+    await PageAbout.createPage();
+    break;
+  case "PageStation":
+    await PageStation.createPage(lp.args[0]);
+    break;
+  default:
+    await PageNearbyStationList.createPage();
+    break;
+}
 
 async function registerServiceWorker() {
   Logger.log(`index.js version ${VERSION}`);
