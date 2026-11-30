@@ -6,13 +6,19 @@ export class PageAbout {
   static async createPage() {
     const main = hdom.removeChildren("main");
 
-    hdom.createTextElement("div", "centered", `Version ${VERSION}`, main);
+    hdom.createTextElement("h1", "centered", `Version ${VERSION}`, main);
 
     const controller = navigator.serviceWorker.controller;
     hdom.createTextElement(
       "div",
       "centered",
-      String(controller?.scriptURL),
+      `Controller: ${controller === null ? "none" : new URL(controller.scriptURL).pathname}`,
+      main,
+    );
+    hdom.createTextElement(
+      "div",
+      "centered",
+      navigator.onLine ? "online" : "offline",
       main,
     );
 
