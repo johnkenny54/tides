@@ -9,6 +9,16 @@ export class DateUtils {
 
   /**
    * @param {string} date
+   * @returns {string}
+   */
+  static getDayName(date) {
+    return ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"][
+      Temporal.PlainDate.from(date).dayOfWeek - 1
+    ];
+  }
+
+  /**
+   * @param {string} date
    * @param {number} increment
    */
   static incrementDateString(date, increment) {

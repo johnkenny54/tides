@@ -68,7 +68,14 @@ export class PageStation {
       "click",
       async () => await this.#handleDateIncrement(stationId, dateString, -1),
     );
-    hdom.createTextElement("div", "centered", dateString, eDate);
+
+    hdom.createTextElement(
+      "div",
+      "centered",
+      `${DateUtils.getDayName(dateString)} ${dateString}`,
+      eDate,
+    );
+
     const eNextDate = hdom.createTextElement("button", {}, ">", eDate);
     hdom.addEventListener(
       eNextDate,
