@@ -45,6 +45,24 @@ export class DB {
   }
 
   /**
+   * @param {string} store
+   * @returns {Promise<number>}
+   */
+  async getCount(store) {
+    const transaction = this.#db.transaction(store);
+    const objectStore = transaction.objectStore(store);
+    return new Promise((resolve, reject) => {
+      const request = objectStore.count();
+      request.onerror = (event) => {
+        reject(event);
+      };
+      request.onsuccess = () => {
+        resolve(request.result);
+      };
+    });
+  }
+
+  /**
    * @template A
    * @template T
    * @param {string} store
@@ -66,6 +84,30 @@ export class DB {
   }
 
   /**
+   * @template A
+   * @template T
+   * @param {string} store
+   * @param {FnEntryFactory<A,T>} fn
+   * @param {string} indexName
+   * @param {IDBKeyRange} bounds
+   * @returns {Promise<T[]>}
+   */
+  async getIndexedEntries(store, fn, indexName, bounds) {
+    const transaction = this.#db.transaction(store);
+    const objectStore = transaction.objectStore(store);
+    const index = objectStore.index(indexName);
+    return new Promise((resolve, reject) => {
+      const request = index.getAll(bounds);
+      request.onerror = (event) => {
+        reject(event);
+      };
+      request.onsuccess = () => {
+        resolve(request.result.map((e) => fn(e)));
+      };
+    });
+  }
+
+  /**
    * @returns {Promise<DB>}
    */
   static async getInstance() {
@@ -74,6 +116,15 @@ export class DB {
       this.#instance = new DB(idb);
     }
     return this.#instance;
+  }
+
+  /**
+   * @param {number} min
+   * @param {number} max
+   * @returns {IDBKeyRange}
+   */
+  static getKeyRange(min, max) {
+    return IDBKeyRange.bound(min, max);
   }
 
   /**

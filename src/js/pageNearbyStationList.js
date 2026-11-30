@@ -50,11 +50,18 @@ export class PageNearbyStationList {
     const distance = Math.round(Units.convert(15, "km", distUnits));
 
     const current = [currentCoords.longitude, currentCoords.latitude];
-    const bbox = GeoUtils.getBBoxAround(current, distance);
-    console.log(GeoUtils.getBBoxSouth(bbox));
+    const bbox = GeoUtils.getBBoxAround(
+      current,
+      Units.convert(distance, distUnits, "km"),
+    );
 
     const d1 = Temporal.Now.instant().epochMilliseconds;
-    const allStations = await NOAA.getStationList();
+    const allStations = await NOAA.getStationList({
+      latRange: {
+        min: GeoUtils.getBBoxSouth(bbox),
+        max: GeoUtils.getBBoxNorth(bbox),
+      },
+    });
     Logger.log(
       `station list retrieval time is ${Temporal.Now.instant().epochMilliseconds - d1}ms`,
     );
@@ -63,13 +70,18 @@ export class PageNearbyStationList {
     const nearbyStations = [];
     const d2 = Temporal.Now.instant().epochMilliseconds;
 
+    const minLng = GeoUtils.getBBoxWest(bbox);
+    const maxLng = GeoUtils.getBBoxEast(bbox);
     for (const station of allStations) {
-      const dist = GeoUtils.getDistanceKM(current, [
-        station.getLongitude(),
-        station.getLatitude(),
-      ]);
-      if (dist <= Units.convert(distance, distUnits, "km")) {
-        nearbyStations.push({ dist: dist, station: station });
+      const lng = station.getLongitude();
+      if (lng >= minLng && lng <= maxLng) {
+        const dist = GeoUtils.getDistanceKM(current, [
+          lng,
+          station.getLatitude(),
+        ]);
+        if (dist <= Units.convert(distance, distUnits, "km")) {
+          nearbyStations.push({ dist: dist, station: station });
+        }
       }
     }
     Logger.log(
