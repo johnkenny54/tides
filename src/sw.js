@@ -65,10 +65,11 @@ self.addEventListener("install", (e) => {
   );
 });
 
-self.addEventListener("activate", async (e) => {
+self.addEventListener("activate", async (event) => {
   const keys = await caches.keys();
+  const e = /** @type {ExtendableEvent} */ (/** @type {unknown} */ (event));
   try {
-    /** @type {ExtendableEvent} */ (/** @type {unknown} */ (e)).waitUntil(
+    e.waitUntil(
       Promise.all(
         keys.map((key) => {
           if (key !== CACHE_NAME) {
@@ -80,6 +81,9 @@ self.addEventListener("activate", async (e) => {
   } catch {
     //
   }
+  // @ts-ignore
+  // eslint-disable-next-line no-undef
+  e.waitUntil(clients.claim());
 });
 
 self.addEventListener("fetch", (e) => {
