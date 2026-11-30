@@ -107,9 +107,9 @@ export class DB {
         resolve(request.result);
       };
       request.onupgradeneeded = () => {
-        for (const store of [STORE_HILO, STORE_STATIONS]) {
+        for (const storeName of [STORE_HILO, STORE_STATIONS]) {
           try {
-            request.result.deleteObjectStore(store);
+            request.result.deleteObjectStore(storeName);
           } catch (error) {
             if (
               !(error instanceof DOMException) ||
@@ -118,10 +118,13 @@ export class DB {
               throw error;
             }
           }
-          request.result.createObjectStore(
-            store,
-            store === STORE_STATIONS ? { keyPath: "id" } : undefined,
+          const store = request.result.createObjectStore(
+            storeName,
+            storeName === STORE_STATIONS ? { keyPath: "id" } : undefined,
           );
+          if (storeName === STORE_STATIONS) {
+            store.createIndex("latitude", "lat");
+          }
         }
       };
     });

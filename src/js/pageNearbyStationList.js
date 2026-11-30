@@ -45,17 +45,19 @@ export class PageNearbyStationList {
    * @param {GeolocationCoordinates} currentCoords
    */
   static async #showNearbyStations(currentCoords) {
+    const ms = Settings.getMeasurementSystem();
+    const distUnits = ms === "US" ? "mi" : "km";
+    const distance = Math.round(Units.convert(15, "km", distUnits));
+
     const current = [currentCoords.longitude, currentCoords.latitude];
+    const bbox = GeoUtils.getBBoxAround(current, distance);
+    console.log(GeoUtils.getBBoxSouth(bbox));
 
     const d1 = Temporal.Now.instant().epochMilliseconds;
     const allStations = await NOAA.getStationList();
     Logger.log(
       `station list retrieval time is ${Temporal.Now.instant().epochMilliseconds - d1}ms`,
     );
-
-    const ms = Settings.getMeasurementSystem();
-    const distUnits = ms === "US" ? "mi" : "km";
-    const distance = Math.round(Units.convert(15, "km", distUnits));
 
     /** @type {{dist:number,station:import('./noaa.js').NOAAStationData}[]} */
     const nearbyStations = [];
