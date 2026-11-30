@@ -156,18 +156,20 @@ export class NOAA {
     );
     const rawStationData = data.stations;
 
+    /** @type {RawStationData[]} */
+    const stations = [];
     for (const stn of rawStationData) {
-      /** @type {RawStationData} */
-      const raw = {
+      stations.push({
         id: stn.id,
         name: stn.name,
         state: stn.state,
         type: stn.type,
         lat: stn.lat,
         lng: stn.lng,
-      };
-      db.put(STORE_STATIONS, raw);
+      });
     }
+
+    await db.putList(STORE_STATIONS, stations);
 
     this.#listInitialized = true;
   }

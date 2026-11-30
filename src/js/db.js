@@ -147,6 +147,31 @@ export class DB {
     });
   }
 
+  /**
+   * @template T
+   * @param {string} store
+   * @param {T[]} entries
+   */
+  async putList(store, entries) {
+    const transaction = this.#db.transaction(store, "readwrite");
+    const objectStore = transaction.objectStore(store);
+    const puts = entries.map(
+      (e) =>
+        new Promise((resolve, reject) => {
+          const request = objectStore.put(e);
+          request.onerror = (event) => {
+            reject(event);
+          };
+          request.onsuccess = (event) => {
+            resolve(event);
+          };
+        }),
+    );
+    return Promise.all(puts);
+  }
+
+  // Local Methods
+
   static async #init() {
     return new Promise((resolve, reject) => {
       const request = window.indexedDB.open("tides", VERSION);
