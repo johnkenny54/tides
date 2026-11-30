@@ -29,6 +29,9 @@ import { DB, STORE_HILO, STORE_STATIONS } from "./db.js";
  */
 
 export class NOAA {
+  /** @type {boolean|undefined} */
+  static #listInitialized;
+
   /**
    * @param {string} stationId
    * @param {string} date
@@ -95,16 +98,53 @@ export class NOAA {
   }
 
   /**
+   * @param {{latRange?:{min:number,max:number}}} [options]
    * @returns {Promise<NOAAStationData[]>}
    */
-  static async getStationList() {
+  static async getStationList(options = {}) {
+    await this.#initializeStationList();
+
     const db = await DB.getInstance();
 
     /** @type {FnStationFactory} */
     const fn = (e) => new NOAAStationData(e);
-    const stationList = await db.getEntries(STORE_STATIONS, fn);
-    if (stationList.length > 0) {
-      return stationList;
+
+    if (options.latRange) {
+      return await db.getIndexedEntries(
+        STORE_STATIONS,
+        fn,
+        "latitude",
+        DB.getKeyRange(options.latRange.min, options.latRange.max),
+      );
+    }
+
+    return await db.getEntries(STORE_STATIONS, fn);
+  }
+
+  // Local Methods
+
+  /**
+   * @template T
+   * @param {URL} url
+   * @returns {Promise<T>}
+   */
+  static async #getNoaaData(url) {
+    url.searchParams.set("application", "tidy");
+    const resp = await fetch(url);
+    return await resp.json();
+  }
+
+  static async #initializeStationList() {
+    if (this.#listInitialized === true) {
+      return;
+    }
+
+    const db = await DB.getInstance();
+    const count = await db.getCount(STORE_STATIONS);
+
+    if (count > 0) {
+      this.#listInitialized = true;
+      return;
     }
 
     // No stations found, initialize list.
@@ -116,32 +156,22 @@ export class NOAA {
     );
     const rawStationData = data.stations;
 
+    /** @type {RawStationData[]} */
     const stations = [];
     for (const stn of rawStationData) {
-      /** @type {RawStationData} */
-      const raw = {
+      stations.push({
         id: stn.id,
         name: stn.name,
         state: stn.state,
         type: stn.type,
         lat: stn.lat,
         lng: stn.lng,
-      };
-      stations.push(new NOAAStationData(raw));
-      db.put(STORE_STATIONS, raw);
+      });
     }
-    return stations;
-  }
 
-  /**
-   * @template T
-   * @param {URL} url
-   * @returns {Promise<T>}
-   */
-  static async #getNoaaData(url) {
-    url.searchParams.set("application", "tidy");
-    const resp = await fetch(url);
-    return await resp.json();
+    await db.putList(STORE_STATIONS, stations);
+
+    this.#listInitialized = true;
   }
 }
 

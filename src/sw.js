@@ -30,7 +30,7 @@ addEventListener("message", (event) => {
       }
       return;
   }
-  console.log(`service worker received unknown message "${event.data}"`);
+  console.error(`service worker received unknown message "${event.data}"`);
 });
 
 self.addEventListener("install", (e) => {
