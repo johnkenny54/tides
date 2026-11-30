@@ -52,7 +52,7 @@ main {
 /* Page: About */
 
 div#log-entries {
-  grid-template-columns: max-content max-content;
+  grid-template-columns: 1fr max-content;
 }
 
 /* Page: Station List */
