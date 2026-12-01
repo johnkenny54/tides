@@ -6,9 +6,12 @@ import { Units } from "./units.js";
 import { DateUtils } from "./dateUtils.js";
 import { GeoUtils } from "./geoUtils.js";
 import { Logger } from "./logger.js";
+import { GenericPage } from "./genericPage.js";
 
-export class PageNearbyStationList {
+export class PageNearbyStationList extends GenericPage {
   static async createPage() {
+    this.saveLastPage();
+
     navigator.geolocation.getCurrentPosition(async (position) => {
       await this.#showNearbyStations(position.coords);
     });

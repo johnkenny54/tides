@@ -52,7 +52,7 @@ main {
 /* Page: About */
 
 div#log-entries {
-  grid-template-columns: max-content max-content;
+  grid-template-columns: 1fr max-content;
 }
 
 /* Page: Station List */
@@ -80,4 +80,9 @@ div#station div#date {
 div#hilo {
   grid-template-columns: max-content max-content max-content;
   justify-items: end;
+}
+
+div#hilo div.dailyHigh,
+div#hilo div.dailyLow {
+  font-weight: bold;
 }

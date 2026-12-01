@@ -3,12 +3,15 @@ import { NOAA } from "./noaa.js";
 import { Settings } from "./settings.js";
 import { Units } from "./units.js";
 import { DateUtils } from "./dateUtils.js";
+import { GenericPage } from "./genericPage.js";
 
-export class PageStation {
+export class PageStation extends GenericPage {
   /**
    * @param {string} stationId
    */
   static async createPage(stationId) {
+    this.saveLastPage([stationId]);
+
     const main = hdom.removeChildren("main");
 
     const station = await NOAA.getStationData(stationId);
@@ -68,7 +71,14 @@ export class PageStation {
       "click",
       async () => await this.#handleDateIncrement(stationId, dateString, -1),
     );
-    hdom.createTextElement("div", "centered", dateString, eDate);
+
+    hdom.createTextElement(
+      "div",
+      "centered",
+      `${DateUtils.getDayName(dateString)} ${dateString}`,
+      eDate,
+    );
+
     const eNextDate = hdom.createTextElement("button", {}, ">", eDate);
     hdom.addEventListener(
       eNextDate,
@@ -86,16 +96,26 @@ export class PageStation {
     const heightUnits = ms === "US" ? "ft" : "m";
 
     const data = await NOAA.getHighLowData(stationId, dateString);
+    const dailyHigh = data.reduce(
+      (high, data) => Math.max(high, data.v),
+      Number.MIN_VALUE,
+    );
+    const dailyLow = data.reduce(
+      (low, data) => Math.min(low, data.v),
+      Number.MAX_VALUE,
+    );
     for (const hl of data) {
+      const className =
+        hl.v === dailyHigh ? "dailyHigh" : hl.v === dailyLow ? "dailyLow" : "";
       const t = Temporal.PlainTime.from(hl.t);
       hdom.createTextElement(
         "div",
-        {},
+        className,
         t.toLocaleString(undefined, { timeStyle: "short" }),
         divTides,
       );
 
-      const eHeight = hdom.createElement("div", undefined, divTides);
+      const eHeight = hdom.createElement("div", className, divTides);
       hdom.setElementText(
         eHeight,
         Units.getDisplayString(
@@ -105,7 +125,7 @@ export class PageStation {
         ),
       );
 
-      hdom.createTextElement("div", {}, hl.type, divTides);
+      hdom.createTextElement("div", className, hl.type, divTides);
     }
   }
 }

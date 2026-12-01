@@ -1,18 +1,26 @@
 import { hdom } from "@htmltools/hdom";
 import { VERSION } from "./version.js";
 import { Logger } from "./logger.js";
+import { GenericPage } from "./genericPage.js";
 
-export class PageAbout {
+export class PageAbout extends GenericPage {
   static async createPage() {
+    this.saveLastPage();
     const main = hdom.removeChildren("main");
 
-    hdom.createTextElement("div", "centered", `Version ${VERSION}`, main);
+    hdom.createTextElement("h1", "centered", `Version ${VERSION}`, main);
 
     const controller = navigator.serviceWorker.controller;
     hdom.createTextElement(
       "div",
       "centered",
-      String(controller?.scriptURL),
+      `Controller: ${controller === null ? "none" : new URL(controller.scriptURL).pathname}`,
+      main,
+    );
+    hdom.createTextElement(
+      "div",
+      "centered",
+      navigator.onLine ? "online" : "offline",
       main,
     );
 
