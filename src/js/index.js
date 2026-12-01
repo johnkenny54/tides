@@ -14,7 +14,10 @@ import { PageStation } from "./pageStation.js";
  * }} StationData
  */
 
-window.onerror = (e) => alert(e);
+window.onerror = (e) => {
+  alert(e);
+  Logger.log(e.toString());
+};
 
 await registerServiceWorker();
 
