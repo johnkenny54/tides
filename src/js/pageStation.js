@@ -44,6 +44,52 @@ export class PageStation extends GenericPage {
   }
 
   /**
+   * @param {number} minutes
+   * @returns {string}
+   */
+  static formatDuration(minutes) {
+    /**
+     * @param {number} h
+     * @returns {string}
+     */
+    function getHourString(h) {
+      return h === 0 ? "" : `${h} hour${h > 1 ? "s" : ""}`;
+    }
+
+    /**
+     * @param {number} m
+     * @returns {string}
+     */
+    function getMinuteString(m) {
+      return m === 0 ? "" : `${m} minute${m > 1 ? "s" : ""}`;
+    }
+
+    /**
+     * @param {number} m
+     * @param {number} h
+     * @returns {string}
+     */
+    function getTimeString(h, m) {
+      return `${getHourString(h)} ${getMinuteString(m)}`.trim();
+    }
+
+    if (minutes === 0) {
+      return "now";
+    }
+    if (minutes > 0) {
+      const h = Math.floor(minutes / 60);
+      const m = minutes - h * 60;
+      return `in ${getTimeString(h, m)}`;
+    }
+    if (minutes < 0) {
+      const h = Math.floor(-minutes / 60);
+      const m = -minutes - h * 60;
+      return `${getTimeString(h, m)} ago`;
+    }
+    throw new Error();
+  }
+
+  /**
    * @param {string} stationId
    * @param {string} dateString
    * @param {-1|1} increment
@@ -104,9 +150,40 @@ export class PageStation extends GenericPage {
       (low, data) => Math.min(low, data.v),
       Number.MAX_VALUE,
     );
-    for (const hl of data) {
+
+    const isToday = DateUtils.getCurrentDateString() === dateString;
+    const currentTime = Temporal.Now.plainTimeISO();
+    const relativeTime = isToday
+      ? data.map((hl) => {
+          const t = Temporal.PlainTime.from(hl.t);
+          return Math.round(t.since(currentTime).total("minutes"));
+        })
+      : undefined;
+
+    for (let index = 0; index < data.length; index++) {
+      let intervalText = "";
+      if (relativeTime) {
+        // Figure out if this is the next or previous high/low.
+        if (relativeTime[index] < 0) {
+          // In the past; if this is the last one of the day, or the next is in the future, show interval.
+          if (index === data.length - 1 || relativeTime[index + 1] > 0) {
+            intervalText = this.formatDuration(relativeTime[index]);
+          }
+        } else if (relativeTime[index] > 0) {
+          // In the future; if this is the first one of the day, or the previous was in the past, show interval.
+          if (index === 0 || relativeTime[index - 1] < 0) {
+            intervalText = this.formatDuration(relativeTime[index]);
+          }
+        } else {
+          // Now
+          intervalText = this.formatDuration(relativeTime[index]);
+        }
+      }
+
+      const hl = data[index];
       const className =
         hl.v === dailyHigh ? "dailyHigh" : hl.v === dailyLow ? "dailyLow" : "";
+
       const t = Temporal.PlainTime.from(hl.t);
       hdom.createTextElement(
         "div",
@@ -126,6 +203,8 @@ export class PageStation extends GenericPage {
       );
 
       hdom.createTextElement("div", className, hl.type, divTides);
+
+      hdom.createTextElement("div", "left", intervalText, divTides);
     }
   }
 }
