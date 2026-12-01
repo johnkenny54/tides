@@ -46,7 +46,7 @@ switch (lp.name) {
 }
 
 async function registerServiceWorker() {
-  Logger.log(`index.js version ${VERSION}`);
+  Logger.log(`loading index.js version ${VERSION}`);
 
   navigator.serviceWorker.addEventListener("message", (event) => {
     switch (event.data.respondingTo) {
