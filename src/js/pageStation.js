@@ -96,16 +96,26 @@ export class PageStation extends GenericPage {
     const heightUnits = ms === "US" ? "ft" : "m";
 
     const data = await NOAA.getHighLowData(stationId, dateString);
+    const dailyHigh = data.reduce(
+      (high, data) => Math.max(high, data.v),
+      Number.MIN_VALUE,
+    );
+    const dailyLow = data.reduce(
+      (low, data) => Math.min(low, data.v),
+      Number.MAX_VALUE,
+    );
     for (const hl of data) {
+      const className =
+        hl.v === dailyHigh ? "dailyHigh" : hl.v === dailyLow ? "dailyLow" : "";
       const t = Temporal.PlainTime.from(hl.t);
       hdom.createTextElement(
         "div",
-        {},
+        className,
         t.toLocaleString(undefined, { timeStyle: "short" }),
         divTides,
       );
 
-      const eHeight = hdom.createElement("div", undefined, divTides);
+      const eHeight = hdom.createElement("div", className, divTides);
       hdom.setElementText(
         eHeight,
         Units.getDisplayString(
@@ -115,7 +125,7 @@ export class PageStation extends GenericPage {
         ),
       );
 
-      hdom.createTextElement("div", {}, hl.type, divTides);
+      hdom.createTextElement("div", className, hl.type, divTides);
     }
   }
 }

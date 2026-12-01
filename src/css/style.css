@@ -81,3 +81,8 @@ div#hilo {
   grid-template-columns: max-content max-content max-content;
   justify-items: end;
 }
+
+div#hilo div.dailyHigh,
+div#hilo div.dailyLow {
+  font-weight: bold;
+}
