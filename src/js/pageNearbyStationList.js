@@ -12,9 +12,14 @@ export class PageNearbyStationList extends GenericPage {
   static async createPage() {
     this.saveLastPage();
 
-    navigator.geolocation.getCurrentPosition(async (position) => {
-      await this.#showNearbyStations(position.coords);
-    });
+    navigator.geolocation.getCurrentPosition(
+      async (position) => {
+        await this.#showNearbyStations(position.coords);
+      },
+      (error) => {
+        throw error;
+      },
+    );
   }
 
   // INTERNAL METHODS

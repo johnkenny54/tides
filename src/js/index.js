@@ -14,6 +14,8 @@ import { PageStation } from "./pageStation.js";
  * }} StationData
  */
 
+window.onerror = (e) => alert(e);
+
 await registerServiceWorker();
 
 hdom.addEventListener("menu-link-home", "click", async (e) => {
