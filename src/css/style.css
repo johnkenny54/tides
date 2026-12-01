@@ -78,8 +78,12 @@ div#station div#date {
 }
 
 div#hilo {
-  grid-template-columns: max-content max-content max-content;
+  grid-template-columns: max-content max-content max-content 1fr;
   justify-items: end;
+}
+
+div#hilo div.left {
+  justify-self: left
 }
 
 div#hilo div.dailyHigh,
