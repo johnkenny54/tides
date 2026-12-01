@@ -134,7 +134,12 @@ export class PageStation extends GenericPage {
 
     const divTides = hdom.createElement(
       "div",
-      { id: "hilo", class: "centered grid" },
+      {
+        id: "hilo",
+        class: "centered grid",
+        "data-stationId": stationId,
+        "data-dateString": dateString,
+      },
       eDateSpecific,
     );
 
@@ -205,6 +210,26 @@ export class PageStation extends GenericPage {
       hdom.createTextElement("div", className, hl.type, divTides);
 
       hdom.createTextElement("div", "left", intervalText, divTides);
+    }
+
+    if (isToday) {
+      // Update next previous at one minute intervals.
+      window.setTimeout(
+        async () => this.#updateIntervals(),
+        (60 - currentTime.second) * 1000,
+      );
+    }
+  }
+
+  static async #updateIntervals() {
+    const hilo = document.getElementById("hilo");
+    if (!hilo) {
+      return;
+    }
+    const stationId = hilo.getAttribute("data-stationId");
+    const dateString = hilo.getAttribute("data-dateString");
+    if (stationId && dateString) {
+      this.#showDateInfo(stationId, dateString);
     }
   }
 }
