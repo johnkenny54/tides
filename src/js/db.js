@@ -10,8 +10,8 @@ const STORES = [
     name: STORE_STATIONS,
     keyPath: "id",
     indexes: [
-      { name: "latitude", keyPath: "latitude" },
-      { name: "state", keyPath: "state" },
+      { name: "latitude", keyPath: "lat" },
+      { name: "state", keyPath: ["state", "lat"] },
     ],
   },
   { name: STORE_STATES, keyPath: "state" },
@@ -133,8 +133,8 @@ export class DB {
   }
 
   /**
-   * @param {number|string} min
-   * @param {number|string} max
+   * @param {number|string|(number|string)[]} min
+   * @param {number|string|(number|string)[]} max
    * @returns {IDBKeyRange}
    */
   static getKeyRange(min, max) {

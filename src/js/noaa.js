@@ -130,7 +130,7 @@ export class NOAA {
         STORE_STATIONS,
         fn,
         "state",
-        DB.getKeyRange(options.state, options.state),
+        DB.getKeyRange([options.state, -180], [options.state, 180]),
       );
     }
 
