@@ -55,6 +55,18 @@ div#log-entries {
   grid-template-columns: 1fr max-content;
 }
 
+/* Page: State Index */
+
+div#states {
+  grid-template-columns: repeat(auto-fill, 5rem);
+  justify-content: space-between;
+}
+
+div#states button {
+  height: 4rem;
+  width: 4rem;
+}
+
 /* Page: Station List */
 
 div#stations {

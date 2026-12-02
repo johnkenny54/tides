@@ -15,7 +15,11 @@ export class PageStateStationList extends GenericPage {
 
     const states = await NOAA.getStationStateList();
 
-    const eStates = hdom.createElement("div", { id: "states" }, main);
+    const eStates = hdom.createElement(
+      "div",
+      { id: "states", class: "grid" },
+      main,
+    );
     for (const state of states) {
       hdom.createTextElement("button", {}, state, eStates);
     }
