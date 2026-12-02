@@ -5,6 +5,7 @@ import { Logger } from "./logger.js";
 import { VERSION } from "./version.js";
 import { GenericPage } from "./genericPage.js";
 import { PageStation } from "./pageStation.js";
+import { PageStateStationList } from "./pageStateStationList.js";
 
 /**
  * @typedef {{
@@ -41,6 +42,9 @@ try {
 switch (lp.name) {
   case "PageAbout":
     await PageAbout.createPage();
+    break;
+  case "PageStateStationList":
+    await PageStateStationList.createPage(lp.args ? lp.args[0] : undefined);
     break;
   case "PageStation":
     await PageStation.createPage(lp.args[0]);
