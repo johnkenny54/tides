@@ -2,6 +2,20 @@ import { VERSION } from "./version.js";
 
 export const STORE_HILO = "hilo";
 export const STORE_STATIONS = "stations";
+export const STORE_STATES = "states";
+
+const STORES = [
+  { name: STORE_HILO },
+  {
+    name: STORE_STATIONS,
+    keyPath: "id",
+    indexes: [
+      { name: "latitude", keyPath: "latitude" },
+      { name: "state", keyPath: "state" },
+    ],
+  },
+  { name: STORE_STATES, keyPath: "state" },
+];
 
 /**
  * @template A
@@ -183,9 +197,9 @@ export class DB {
         resolve(request.result);
       };
       request.onupgradeneeded = () => {
-        for (const storeName of [STORE_HILO, STORE_STATIONS]) {
+        for (const storeInfo of STORES) {
           try {
-            request.result.deleteObjectStore(storeName);
+            request.result.deleteObjectStore(storeInfo.name);
           } catch (error) {
             if (
               !(error instanceof DOMException) ||
@@ -195,11 +209,11 @@ export class DB {
             }
           }
           const store = request.result.createObjectStore(
-            storeName,
-            storeName === STORE_STATIONS ? { keyPath: "id" } : undefined,
+            storeInfo.name,
+            storeInfo.keyPath ? { keyPath: storeInfo.keyPath } : undefined,
           );
-          if (storeName === STORE_STATIONS) {
-            store.createIndex("latitude", "lat");
+          for (const index of storeInfo.indexes ?? []) {
+            store.createIndex(index.name, index.keyPath);
           }
         }
       };

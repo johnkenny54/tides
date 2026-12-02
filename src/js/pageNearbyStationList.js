@@ -7,6 +7,7 @@ import { DateUtils } from "./dateUtils.js";
 import { GeoUtils } from "./geoUtils.js";
 import { Logger } from "./logger.js";
 import { GenericPage } from "./genericPage.js";
+import { PageStateStationList } from "./pageStateStationList.js";
 
 export class PageNearbyStationList extends GenericPage {
   static async createPage() {
@@ -16,8 +17,8 @@ export class PageNearbyStationList extends GenericPage {
       async (position) => {
         await this.#showNearbyStations(position.coords);
       },
-      (error) => {
-        throw error;
+      async () => {
+        await PageStateStationList.createPage();
       },
     );
   }
