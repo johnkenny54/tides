@@ -1,6 +1,7 @@
 import { hdom } from "@htmltools/hdom";
 import { GenericPage } from "./genericPage.js";
 import { NOAA } from "./noaa.js";
+import { PageStation } from "./pageStation.js";
 
 export class PageStateStationList extends GenericPage {
   /**
@@ -15,6 +16,23 @@ export class PageStateStationList extends GenericPage {
   }
 
   // Internal Methods
+
+  /**
+   * @param {import('./noaa.js').NOAAStationData} station
+   * @param {HTMLElement} container
+   */
+  static #addStation(station, container) {
+    const link = hdom.createLinkElement(
+      "",
+      station.getStationName(),
+      {},
+      container,
+    );
+    hdom.addEventListener(link, "click", async (event) => {
+      event.preventDefault();
+      await PageStation.createPage(station.getId());
+    });
+  }
 
   static async #showIndex() {
     this.saveLastPage();
@@ -45,5 +63,18 @@ export class PageStateStationList extends GenericPage {
     const main = hdom.removeChildren("main");
 
     hdom.createTextElement("h1", "centered", `${state} Stations`, main);
+
+    const stations = await NOAA.getStationList({
+      state: state,
+    });
+
+    const container = hdom.createElement(
+      "div",
+      { id: "state-stations", class: "centered grid" },
+      main,
+    );
+    for (const station of stations) {
+      this.#addStation(station, container);
+    }
   }
 }

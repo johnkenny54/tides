@@ -133,8 +133,8 @@ export class DB {
   }
 
   /**
-   * @param {number} min
-   * @param {number} max
+   * @param {number|string} min
+   * @param {number|string} max
    * @returns {IDBKeyRange}
    */
   static getKeyRange(min, max) {

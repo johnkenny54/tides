@@ -106,7 +106,7 @@ export class NOAA {
   }
 
   /**
-   * @param {{latRange?:{min:number,max:number}}} [options]
+   * @param {{latRange?:{min:number,max:number},state?:string}} [options]
    * @returns {Promise<NOAAStationData[]>}
    */
   static async getStationList(options = {}) {
@@ -123,6 +123,14 @@ export class NOAA {
         fn,
         "latitude",
         DB.getKeyRange(options.latRange.min, options.latRange.max),
+      );
+    }
+    if (options.state) {
+      return await db.getIndexedEntries(
+        STORE_STATIONS,
+        fn,
+        "state",
+        DB.getKeyRange(options.state, options.state),
       );
     }
 

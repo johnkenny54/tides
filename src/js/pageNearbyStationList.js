@@ -50,6 +50,7 @@ export class PageNearbyStationList extends GenericPage {
       container,
     );
   }
+
   /**
    * @param {GeolocationCoordinates} currentCoords
    */
