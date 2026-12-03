@@ -101,8 +101,9 @@ export class NOAA {
    * @returns {Promise<NOAAStationData|undefined>}
    */
   static async getStationData(id) {
-    const stations = await this.getStationList();
-    return stations.find((station) => station.getId() === id);
+    const db = await DB.getInstance();
+    const data = await db.get(STORE_STATIONS, id);
+    return new NOAAStationData(data);
   }
 
   /**
