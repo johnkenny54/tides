@@ -24,6 +24,7 @@ export class PageStateStationList extends GenericPage {
     const main = hdom.removeChildren("main");
 
     const states = await NOAA.getStationStateList();
+    states.push("none");
 
     const eStates = hdom.createElement(
       "div",
@@ -48,10 +49,15 @@ export class PageStateStationList extends GenericPage {
     this.saveLastPage([state, stationId]);
     const main = hdom.removeChildren("main");
 
-    hdom.createTextElement("h1", "centered", `${state} Stations`, main);
+    hdom.createTextElement(
+      "h1",
+      "centered",
+      state === "none" ? "Stations with no state" : `${state} Stations`,
+      main,
+    );
 
     const stations = await NOAA.getStationList({
-      state: state,
+      state: state === "none" ? "" : state,
     });
 
     const container = hdom.createElement(

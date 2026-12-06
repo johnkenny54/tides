@@ -126,7 +126,7 @@ export class NOAA {
         DB.getKeyRange(options.latRange.min, options.latRange.max),
       );
     }
-    if (options.state) {
+    if (options.state !== undefined) {
       return await db.getIndexedEntries(
         STORE_STATIONS,
         fn,

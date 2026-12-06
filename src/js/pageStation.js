@@ -25,12 +25,16 @@ export class PageStation extends GenericPage {
 
     const h1 = hdom.createElement("h1", "centered", eStation);
     hdom.setTextValue(h1, station.getStationName() + " - (");
+    const state = station.getState();
     HTMLUtils.createFunctionLink(
-      station.getState(),
+      state === "" ? "no state" : state,
       {},
       h1,
       async () =>
-        await PageStateStationList.createPage(station.getState(), stationId),
+        await PageStateStationList.createPage(
+          state === "" ? "none" : state,
+          stationId,
+        ),
     );
     hdom.appendTextValue(h1, ")");
 
