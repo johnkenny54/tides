@@ -4,6 +4,8 @@ import { Settings } from "./settings.js";
 import { Units } from "./units.js";
 import { DateUtils } from "./dateUtils.js";
 import { GenericPage } from "./genericPage.js";
+import { HTMLUtils } from "./htmlUtils.js";
+import { PageStateStationList } from "./pageStateStationList.js";
 
 export class PageStation extends GenericPage {
   /**
@@ -22,7 +24,15 @@ export class PageStation extends GenericPage {
     const eStation = hdom.createElement("div", { id: "station" }, main);
 
     const h1 = hdom.createElement("h1", "centered", eStation);
-    hdom.setTextValue(h1, station.getStationName());
+    hdom.setTextValue(h1, station.getStationName() + " - (");
+    HTMLUtils.createFunctionLink(
+      station.getState(),
+      {},
+      h1,
+      async () =>
+        await PageStateStationList.createPage(station.getState(), stationId),
+    );
+    hdom.appendTextValue(h1, ")");
 
     const div = hdom.createElement("div", "centered", eStation);
     const ll = `${+station.getLatitude().toFixed(4)},${+station.getLongitude().toFixed(4)}`;

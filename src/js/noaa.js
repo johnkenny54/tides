@@ -235,6 +235,10 @@ export class NOAAStationData {
     return this.#stationData.lng;
   }
 
+  getState() {
+    return this.#stationData.state;
+  }
+
   getStationName() {
     return this.#stationData.name;
   }

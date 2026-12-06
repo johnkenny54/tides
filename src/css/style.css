@@ -18,6 +18,10 @@ h2 {
 nav {
   background-color: dodgerblue;
   padding: .25rem;
+  position: fixed;
+  top: 0;
+  right: 0;
+  left: 0;
 }
 
 nav ul {
@@ -42,6 +46,10 @@ main {
   width: fit-content;
   margin-left: auto;
   margin-right: auto;
+}
+
+h1.centered {
+  text-align: center;
 }
 
 .grid {

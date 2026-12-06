@@ -2,37 +2,22 @@ import { hdom } from "@htmltools/hdom";
 import { GenericPage } from "./genericPage.js";
 import { NOAA } from "./noaa.js";
 import { PageStation } from "./pageStation.js";
+import { HTMLUtils } from "./htmlUtils.js";
 
 export class PageStateStationList extends GenericPage {
   /**
    * @param {string} [state]
+   * @param {string} [stationId]
    */
-  static async createPage(state) {
+  static async createPage(state, stationId) {
     if (state) {
-      await this.#showState(state);
+      await this.#showState(state, stationId);
     } else {
       await this.#showIndex();
     }
   }
 
   // Internal Methods
-
-  /**
-   * @param {import('./noaa.js').NOAAStationData} station
-   * @param {HTMLElement} container
-   */
-  static #addStation(station, container) {
-    const link = hdom.createLinkElement(
-      "",
-      station.getStationName(),
-      {},
-      container,
-    );
-    hdom.addEventListener(link, "click", async (event) => {
-      event.preventDefault();
-      await PageStation.createPage(station.getId());
-    });
-  }
 
   static async #showIndex() {
     this.saveLastPage();
@@ -57,9 +42,10 @@ export class PageStateStationList extends GenericPage {
 
   /**
    * @param {string} state
+   * @param {string} [stationId]
    */
-  static async #showState(state) {
-    this.saveLastPage([state]);
+  static async #showState(state, stationId) {
+    this.saveLastPage([state, stationId]);
     const main = hdom.removeChildren("main");
 
     hdom.createTextElement("h1", "centered", `${state} Stations`, main);
@@ -74,7 +60,24 @@ export class PageStateStationList extends GenericPage {
       main,
     );
     for (const station of stations) {
-      this.#addStation(station, container);
+      HTMLUtils.createFunctionLink(
+        station.getStationName(),
+        { id: `stn-${station.getId()}` },
+        container,
+        async () => {
+          await PageStation.createPage(station.getId());
+        },
+      );
+    }
+
+    if (stationId) {
+      const e = document.getElementById(`stn-${stationId}`);
+      if (e) {
+        const nav = hdom.getElement("nav");
+        e.style.scrollMarginTop = `${nav.clientHeight}px`;
+        e.focus({ preventScroll: true, focusVisible: true });
+        e.scrollIntoView();
+      }
     }
   }
 }

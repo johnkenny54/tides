@@ -44,7 +44,10 @@ switch (lp.name) {
     await PageAbout.createPage();
     break;
   case "PageStateStationList":
-    await PageStateStationList.createPage(lp.args ? lp.args[0] : undefined);
+    await PageStateStationList.createPage(
+      lp.args ? lp.args[0] : undefined,
+      lp.args ? lp.args[1] : undefined,
+    );
     break;
   case "PageStation":
     await PageStation.createPage(lp.args[0]);
