@@ -23,6 +23,8 @@ export class PageStateStationList extends GenericPage {
     this.saveLastPage();
     const main = hdom.removeChildren("main");
 
+    HTMLUtils.showStationListModeSelect(main);
+
     const states = await NOAA.getStationStateList();
     states.push("none");
 
@@ -32,10 +34,10 @@ export class PageStateStationList extends GenericPage {
       main,
     );
     for (const state of states) {
-      const e = hdom.createTextElement("button", {}, state, eStates);
-      hdom.addEventListener(
-        e,
-        "click",
+      HTMLUtils.createButton(
+        state,
+        {},
+        eStates,
         async () => await this.#showState(state),
       );
     }
