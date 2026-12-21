@@ -144,7 +144,6 @@ export class NOAA {
   static async getStationStateList() {
     await this.#initializeStationList();
     const db = await DB.getInstance();
-    /** @type {StateData[]} */
     return await db.getEntries(STORE_STATES, (e) => e.state);
   }
 
