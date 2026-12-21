@@ -49,6 +49,17 @@ export class HTMLUtils {
     const eMode = hdom.createElement("div", { id: "mode" }, parent);
 
     if (currentMode !== "nearby") {
+      function createNearbyStationsButton() {
+        const parent = hdom.getElement("mode");
+        hdom.removeChildren(parent);
+        HTMLUtils.createButton(
+          "Nearby Stations",
+          {},
+          parent,
+          async () => await PageNearbyStationList.createPage(),
+        );
+      }
+
       const geoPermissions = await navigator.permissions.query({
         name: "geolocation",
       });
@@ -64,7 +75,7 @@ export class HTMLUtils {
         }
         const gl = hdom.createElement("geolocation", {}, div);
         hdom.addEventListener(gl, "location", () => {
-          console.log(gl.position);
+          createNearbyStationsButton();
         });
 
         // Create fallback text.
@@ -75,12 +86,7 @@ export class HTMLUtils {
           gl,
         );
       } else {
-        HTMLUtils.createButton(
-          "Nearby Stations",
-          {},
-          eMode,
-          async () => await PageNearbyStationList.createPage(),
-        );
+        createNearbyStationsButton();
       }
     }
 
