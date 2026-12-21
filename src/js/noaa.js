@@ -1,5 +1,5 @@
 import { DateUtils } from "./dateUtils.js";
-import { DB, STORE_HILO, STORE_STATIONS } from "./db.js";
+import { DB, STORE_HILO, STORE_STATES, STORE_STATIONS } from "./db.js";
 
 /**
  * @typedef {{
@@ -22,6 +22,14 @@ import { DB, STORE_HILO, STORE_STATIONS } from "./db.js";
  * lat:number,
  * lng:number
  * }} RawStationData
+ *
+ * @typedef {{
+ * state:string,
+ * }} StateData
+ *
+ * @callback FnStateFactory
+ * @param {StateData} in
+ * @returns {string}
  *
  * @callback FnStationFactory
  * @param {RawStationData} in
@@ -93,12 +101,13 @@ export class NOAA {
    * @returns {Promise<NOAAStationData|undefined>}
    */
   static async getStationData(id) {
-    const stations = await this.getStationList();
-    return stations.find((station) => station.getId() === id);
+    const db = await DB.getInstance();
+    const data = await db.get(STORE_STATIONS, id);
+    return new NOAAStationData(data);
   }
 
   /**
-   * @param {{latRange?:{min:number,max:number}}} [options]
+   * @param {{latRange?:{min:number,max:number},state?:string}} [options]
    * @returns {Promise<NOAAStationData[]>}
    */
   static async getStationList(options = {}) {
@@ -117,8 +126,25 @@ export class NOAA {
         DB.getKeyRange(options.latRange.min, options.latRange.max),
       );
     }
+    if (options.state !== undefined) {
+      return await db.getIndexedEntries(
+        STORE_STATIONS,
+        fn,
+        "state",
+        DB.getKeyRange([options.state, -180], [options.state, 180]),
+      );
+    }
 
     return await db.getEntries(STORE_STATIONS, fn);
+  }
+
+  /**
+   * @returns {Promise<string[]>}
+   */
+  static async getStationStateList() {
+    await this.#initializeStationList();
+    const db = await DB.getInstance();
+    return await db.getEntries(STORE_STATES, (e) => e.state);
   }
 
   // Local Methods
@@ -156,9 +182,14 @@ export class NOAA {
     );
     const rawStationData = data.stations;
 
+    const states = new Set();
+
     /** @type {RawStationData[]} */
     const stations = [];
     for (const stn of rawStationData) {
+      if (stn.state) {
+        states.add(stn.state);
+      }
       stations.push({
         id: stn.id,
         name: stn.name,
@@ -170,6 +201,12 @@ export class NOAA {
     }
 
     await db.putList(STORE_STATIONS, stations);
+    await db.putList(
+      STORE_STATES,
+      Array.from(states).map((s) => {
+        return { state: s };
+      }),
+    );
 
     this.#listInitialized = true;
   }
@@ -195,6 +232,10 @@ export class NOAAStationData {
 
   getLongitude() {
     return this.#stationData.lng;
+  }
+
+  getState() {
+    return this.#stationData.state;
   }
 
   getStationName() {

@@ -5,6 +5,7 @@ import { Logger } from "./logger.js";
 import { VERSION } from "./version.js";
 import { GenericPage } from "./genericPage.js";
 import { PageStation } from "./pageStation.js";
+import { PageStateStationList } from "./pageStateStationList.js";
 
 /**
  * @typedef {{
@@ -13,6 +14,11 @@ import { PageStation } from "./pageStation.js";
  * lng:number
  * }} StationData
  */
+
+window.onerror = (e) => {
+  alert(e);
+  Logger.log(e.toString());
+};
 
 await registerServiceWorker();
 
@@ -37,6 +43,12 @@ switch (lp.name) {
   case "PageAbout":
     await PageAbout.createPage();
     break;
+  case "PageStateStationList":
+    await PageStateStationList.createPage(
+      lp.args ? lp.args[0] : undefined,
+      lp.args ? lp.args[1] : undefined,
+    );
+    break;
   case "PageStation":
     await PageStation.createPage(lp.args[0]);
     break;
@@ -46,7 +58,7 @@ switch (lp.name) {
 }
 
 async function registerServiceWorker() {
-  Logger.log(`index.js version ${VERSION}`);
+  Logger.log(`loading index.js version ${VERSION}`);
 
   navigator.serviceWorker.addEventListener("message", (event) => {
     switch (event.data.respondingTo) {

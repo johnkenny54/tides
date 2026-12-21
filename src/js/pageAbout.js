@@ -2,6 +2,7 @@ import { hdom } from "@htmltools/hdom";
 import { VERSION } from "./version.js";
 import { Logger } from "./logger.js";
 import { GenericPage } from "./genericPage.js";
+import { MathUtils } from "./mathUtils.js";
 
 export class PageAbout extends GenericPage {
   static async createPage() {
@@ -22,6 +23,24 @@ export class PageAbout extends GenericPage {
       "centered",
       navigator.onLine ? "online" : "offline",
       main,
+    );
+
+    hdom.createTextElement(
+      "div",
+      { id: "geolocation", class: "centered" },
+      "",
+      main,
+    );
+    navigator.geolocation.getCurrentPosition(
+      (position) => {
+        hdom.setTextValue(
+          "geolocation",
+          `${MathUtils.roundDecimals(position.coords.latitude, 4)},${MathUtils.roundDecimals(position.coords.longitude, 4)}`,
+        );
+      },
+      (error) => {
+        hdom.setTextValue("geolocation", error.message);
+      },
     );
 
     await this.#showCacheInfo(main);

@@ -5,16 +5,22 @@ import { Settings } from "./settings.js";
 import { Units } from "./units.js";
 import { DateUtils } from "./dateUtils.js";
 import { GeoUtils } from "./geoUtils.js";
-import { Logger } from "./logger.js";
 import { GenericPage } from "./genericPage.js";
+import { PageStateStationList } from "./pageStateStationList.js";
+import { HTMLUtils } from "./htmlUtils.js";
 
 export class PageNearbyStationList extends GenericPage {
   static async createPage() {
     this.saveLastPage();
 
-    navigator.geolocation.getCurrentPosition(async (position) => {
-      await this.#showNearbyStations(position.coords);
-    });
+    navigator.geolocation.getCurrentPosition(
+      async (position) => {
+        await this.#showNearbyStations(position.coords);
+      },
+      async () => {
+        await PageStateStationList.createPage();
+      },
+    );
   }
 
   // INTERNAL METHODS
@@ -44,6 +50,7 @@ export class PageNearbyStationList extends GenericPage {
       container,
     );
   }
+
   /**
    * @param {GeolocationCoordinates} currentCoords
    */
@@ -58,20 +65,15 @@ export class PageNearbyStationList extends GenericPage {
       Units.convert(distance, distUnits, "km"),
     );
 
-    const d1 = Temporal.Now.instant().epochMilliseconds;
     const allStations = await NOAA.getStationList({
       latRange: {
         min: GeoUtils.getBBoxSouth(bbox),
         max: GeoUtils.getBBoxNorth(bbox),
       },
     });
-    Logger.log(
-      `station list retrieval time is ${Temporal.Now.instant().epochMilliseconds - d1}ms`,
-    );
 
     /** @type {{dist:number,station:import('./noaa.js').NOAAStationData}[]} */
     const nearbyStations = [];
-    const d2 = Temporal.Now.instant().epochMilliseconds;
 
     const minLng = GeoUtils.getBBoxWest(bbox);
     const maxLng = GeoUtils.getBBoxEast(bbox);
@@ -87,9 +89,6 @@ export class PageNearbyStationList extends GenericPage {
         }
       }
     }
-    Logger.log(
-      `station list filter time is ${Temporal.Now.instant().epochMilliseconds - d2}ms`,
-    );
     nearbyStations.sort((a, b) => a.dist - b.dist);
 
     // Cache high/low data for nearby stations.
@@ -99,6 +98,8 @@ export class PageNearbyStationList extends GenericPage {
     );
 
     const main = hdom.removeChildren("main");
+
+    await HTMLUtils.showStationListModeSelect(main, "nearby");
 
     hdom.createTextElement(
       "h1",
