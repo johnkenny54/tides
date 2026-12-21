@@ -43,20 +43,40 @@ export class HTMLUtils {
 
   /**
    * @param {Element} parent
+   * @param {"nearby"|"state"} currentMode
    */
-  static showStationListModeSelect(parent) {
+  static async showStationListModeSelect(parent, currentMode) {
     const eMode = hdom.createElement("div", { id: "mode" }, parent);
-    HTMLUtils.createButton(
-      "Nearby Stations",
-      {},
-      eMode,
-      async () => await PageNearbyStationList.createPage(),
-    );
-    HTMLUtils.createButton(
-      "Stations by State",
-      {},
-      eMode,
-      async () => await PageStateStationList.createPage(),
-    );
+
+    const geoPermissions = await navigator.permissions.query({
+      name: "geolocation",
+    });
+    if (currentMode !== "nearby") {
+      if (geoPermissions.state === "denied") {
+        const gl = hdom.createElement("geolocation", {}, eMode);
+        hdom.createTextElement(
+          "div",
+          {},
+          "Location permissions are disabled for this site; nearby stations are unavailable.",
+          gl,
+        );
+      } else {
+        HTMLUtils.createButton(
+          "Nearby Stations",
+          {},
+          eMode,
+          async () => await PageNearbyStationList.createPage(),
+        );
+      }
+    }
+
+    if (currentMode !== "state") {
+      HTMLUtils.createButton(
+        "Stations by State",
+        {},
+        eMode,
+        async () => await PageStateStationList.createPage(),
+      );
+    }
   }
 }

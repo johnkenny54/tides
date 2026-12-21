@@ -99,7 +99,7 @@ export class PageNearbyStationList extends GenericPage {
 
     const main = hdom.removeChildren("main");
 
-    HTMLUtils.showStationListModeSelect(main);
+    await HTMLUtils.showStationListModeSelect(main, "nearby");
 
     hdom.createTextElement(
       "h1",

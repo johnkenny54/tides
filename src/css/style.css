@@ -79,20 +79,22 @@ div#states {
 
 div#states button {
   height: 4rem;
-  width: 4rem;
+  width: 100%;
 }
 
 /* Page: Station List */
 
 div#mode {
   /* Mode selector buttons */
-  padding: .25rem;
   display: flex;
   justify-content: space-between;
   gap: 1rem;
+  margin-bottom: .5rem;
 }
 
-div#mode button {
+div#mode button,
+div#mode geolocation {
+  text-align: center;
   width: 100%;
 }
 

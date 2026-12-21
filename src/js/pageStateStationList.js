@@ -23,7 +23,7 @@ export class PageStateStationList extends GenericPage {
     this.saveLastPage();
     const main = hdom.removeChildren("main");
 
-    HTMLUtils.showStationListModeSelect(main);
+    await HTMLUtils.showStationListModeSelect(main, "state");
 
     const states = await NOAA.getStationStateList();
     states.push("none");
