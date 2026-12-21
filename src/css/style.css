@@ -1,6 +1,21 @@
+:root {
+
+  /* See discussion at https://css-tricks.com/we-completely-missed-width-height-stretch/ re stretch;
+      also see https://caniuse.com/mdn-css_properties_width_stretch */
+  @supports (width: -webkit-fill-available) {
+    --stretch: -webkit-fill-available;
+  }
+
+  @supports (width: stretch) {
+    --stretch: stretch;
+  }
+}
+
 /* Element selectors */
 
 * {
+  /* See discussion at https://css-tricks.com/we-completely-missed-width-height-stretch/ re border-box. */
+  box-sizing: border-box;
   font-family: "sans-serif";
 }
 
@@ -93,9 +108,10 @@ div#mode {
 }
 
 div#mode button,
+div#mode div,
 div#mode geolocation {
   text-align: center;
-  width: 100%;
+  width: var(--stretch);
 }
 
 div#stations {

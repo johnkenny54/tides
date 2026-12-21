@@ -48,12 +48,26 @@ export class HTMLUtils {
   static async showStationListModeSelect(parent, currentMode) {
     const eMode = hdom.createElement("div", { id: "mode" }, parent);
 
-    const geoPermissions = await navigator.permissions.query({
-      name: "geolocation",
-    });
     if (currentMode !== "nearby") {
+      const geoPermissions = await navigator.permissions.query({
+        name: "geolocation",
+      });
       if (geoPermissions.state === "denied") {
-        const gl = hdom.createElement("geolocation", {}, eMode);
+        const div = hdom.createElement("div", {}, eMode);
+        if ("HTMLGeolocationElement" in window) {
+          hdom.createTextElement(
+            "span",
+            {},
+            "Allow location access to show nearby stations",
+            div,
+          );
+        }
+        const gl = hdom.createElement("geolocation", {}, div);
+        hdom.addEventListener(gl, "location", () => {
+          console.log(gl.position);
+        });
+
+        // Create fallback text.
         hdom.createTextElement(
           "div",
           {},
