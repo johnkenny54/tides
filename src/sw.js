@@ -7,11 +7,11 @@ import { VERSION } from "./js/version.js";
  * @callback FnWait
  * @param {Promise<void>|Promise<(boolean|undefined)[]>} fn
  *
- * @typedef {{
+ * @typedef {Event&{
  * waitUntil:FnWait
  * }} ExtendableEvent
  *
- * @typedef {{
+ * @typedef {Event&{
  * request:Request,
  * respondWith:FnResponse
  * }} FetchEvent
@@ -33,13 +33,15 @@ addEventListener("message", (event) => {
   console.error(`service worker received unknown message "${event.data}"`);
 });
 
-self.addEventListener("install", (e) => {
-  /** @type {ExtendableEvent} */ (/** @type {unknown} */ (e)).waitUntil(
+self.addEventListener("install", (event) => {
+  const e = /** @type {ExtendableEvent} */ (event);
+  e.waitUntil(
     (async () => {
       // @ts-ignore
       self.skipWaiting();
 
       // Delete existing cache if present.
+      console.log(`install: deleting cache ${CACHE_NAME}`);
       await caches.delete(CACHE_NAME);
 
       // Add static resources in live version.
@@ -67,27 +69,20 @@ self.addEventListener("install", (e) => {
 
 self.addEventListener("activate", async (event) => {
   const keys = await caches.keys();
-  const e = /** @type {ExtendableEvent} */ (/** @type {unknown} */ (event));
-  try {
-    e.waitUntil(
-      Promise.all(
-        keys.map((key) => {
-          if (key !== CACHE_NAME) {
-            return caches.delete(key);
-          }
-        }),
-      ),
-    );
-  } catch {
-    //
-  }
-  // @ts-ignore
-  // eslint-disable-next-line no-undef
-  e.waitUntil(clients.claim());
+
+  const e = /** @type {ExtendableEvent} */ (event);
+
+  const promises = keys.map((key) => {
+    if (key !== CACHE_NAME) {
+      console.log(`activate: version ${VERSION} deleting cache ${key}`);
+      return caches.delete(key);
+    }
+  });
+  e.waitUntil(Promise.all(promises));
 });
 
 self.addEventListener("fetch", (e) => {
-  handleFetch(/** @type {FetchEvent} */ (/** @type {unknown} */ (e)));
+  handleFetch(/** @type {FetchEvent} */ (e));
 });
 
 /**
