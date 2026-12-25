@@ -1,11 +1,14 @@
 {
+  "$schema": "https://json.schemastore.org/web-manifest.json",
   "name": "Tides",
   "start_url": "/tides",
   "display": "standalone",
   "icons": [
     {
-      "src": "/tides/img/icon-512x512.png",
-      "sizes": "512x512"
+      "purpose": "maskable",
+      "sizes": "1024x1024",
+      "src": "/tides/img/icon-1024x1024.png",
+      "type": "image/png"
     }
   ]
 }
