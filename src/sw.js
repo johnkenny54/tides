@@ -67,18 +67,25 @@ self.addEventListener("install", (event) => {
   );
 });
 
-self.addEventListener("activate", async (event) => {
-  const keys = await caches.keys();
-
+self.addEventListener("activate", (event) => {
   const e = /** @type {ExtendableEvent} */ (event);
 
-  const promises = keys.map((key) => {
-    if (key !== CACHE_NAME) {
-      console.log(`activate: version ${VERSION} deleting cache ${key}`);
-      return caches.delete(key);
-    }
-  });
-  e.waitUntil(Promise.all(promises));
+  const promises = caches.keys().then((keys) =>
+    Promise.all(
+      keys.map((key) => {
+        if (key !== CACHE_NAME) {
+          console.log(`activate: version ${VERSION} deleting cache ${key}`);
+          return caches.delete(key);
+        }
+      }),
+    ),
+  );
+
+  e.waitUntil(promises);
+
+  // @ts-ignore
+  // eslint-disable-next-line no-undef
+  e.waitUntil(clients.claim());
 });
 
 self.addEventListener("fetch", (e) => {

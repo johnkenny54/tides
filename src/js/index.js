@@ -60,6 +60,10 @@ switch (lp.name) {
 async function registerServiceWorker() {
   Logger.log(`loading index.js version ${VERSION}`);
 
+  navigator.serviceWorker.addEventListener("controllerchange", () => {
+    Logger.log("controllerchange received");
+  });
+
   navigator.serviceWorker.addEventListener("message", (event) => {
     switch (event.data.respondingTo) {
       case "getVersion":
