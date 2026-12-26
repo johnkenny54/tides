@@ -3,7 +3,6 @@ import { PageNearbyStationList } from "./pageNearbyStationList.js";
 import { PageAbout } from "./pageAbout.js";
 import { Logger } from "./logger.js";
 import { VERSION } from "./version.js";
-import { GenericPage } from "./genericPage.js";
 import { PageStation } from "./pageStation.js";
 import { PageStateStationList } from "./pageStateStationList.js";
 
@@ -31,10 +30,10 @@ hdom.addEventListener("menu-link-about", "click", async (e) => {
   await PageAbout.createPage();
 });
 
-const lpStr = localStorage.getItem(GenericPage.KEY_LAST_PAGE) ?? "{}";
+const lpStr = document.location.hash ?? "#{}";
 let lp;
 try {
-  lp = JSON.parse(lpStr);
+  lp = JSON.parse(decodeURI(lpStr.substring(1)));
 } catch {
   lp = {};
 }
