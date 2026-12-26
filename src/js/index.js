@@ -18,7 +18,7 @@ await registerServiceWorker();
 
 hdom.addEventListener("menu-link-home", "click", async (e) => {
   e.preventDefault();
-  await PageNearbyStationList.requestPage();
+  PageNearbyStationList.requestPage();
 });
 hdom.addEventListener("menu-link-about", "click", async (e) => {
   e.preventDefault();
@@ -29,6 +29,7 @@ await dispatch();
 
 async function dispatch() {
   const lpStr = document.location.hash ?? "#{}";
+  /** @type {{name?:string,args?:Object<string,string>}} */
   let lp;
   try {
     lp = JSON.parse(decodeURI(lpStr.substring(1)));
@@ -38,16 +39,13 @@ async function dispatch() {
 
   switch (lp.name) {
     case "PageAbout":
-      await PageAbout.populatePage();
+      await PageAbout.populatePage(lp.args);
       break;
     case "PageStateStationList":
-      await PageStateStationList.populatePage(
-        lp.args ? lp.args[0] : undefined,
-        lp.args ? lp.args[1] : undefined,
-      );
+      await PageStateStationList.populatePage(lp.args);
       break;
     case "PageStation":
-      await PageStation.populatePage(lp.args[0]);
+      await PageStation.populatePage(lp.args);
       break;
     default:
       await PageNearbyStationList.populatePage();

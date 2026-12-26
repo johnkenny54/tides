@@ -9,16 +9,20 @@ import { PageStateStationList } from "./pageStateStationList.js";
 
 export class PageStation extends GenericPage {
   /**
-   * @param {string} stationId
+   * @param {Object<string,string>|undefined} args
    */
-  static async populatePage(stationId) {
-    const main = hdom.removeChildren("main");
+  static async populatePage(args) {
+    const stationId = args?.stationId;
+    if (stationId === undefined) {
+      throw new Error("stationId not found");
+    }
 
     const station = await NOAA.getStationData(stationId);
     if (station === undefined) {
       throw new Error();
     }
 
+    const main = hdom.removeChildren("main");
     const eStation = hdom.createElement("div", { id: "station" }, main);
 
     const h1 = hdom.createElement("h1", "centered", eStation);
@@ -105,7 +109,7 @@ export class PageStation extends GenericPage {
    * @param {string} stationId
    */
   static requestPage(stationId) {
-    this.initiatePageUpdate([stationId]);
+    this.initiatePageUpdate({ stationId: stationId });
   }
 
   // INTERNAL METHODS

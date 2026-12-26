@@ -6,10 +6,12 @@ import { HTMLUtils } from "./htmlUtils.js";
 
 export class PageStateStationList extends GenericPage {
   /**
-   * @param {string} [state]
-   * @param {string} [stationId]
+   * @param {Object<string,string>|undefined} args
    */
-  static async populatePage(state, stationId) {
+  static async populatePage(args) {
+    args = args || {};
+    const state = args["state"];
+    const stationId = args["stationId"];
     if (state) {
       await this.#showState(state, stationId);
     } else {
@@ -23,7 +25,7 @@ export class PageStateStationList extends GenericPage {
    */
   static requestPage(state, stationId) {
     if (state) {
-      this.initiatePageUpdate([state, stationId]);
+      this.initiatePageUpdate({ state: state, stationId: stationId });
     } else {
       this.initiatePageUpdate();
     }
@@ -83,7 +85,7 @@ export class PageStateStationList extends GenericPage {
         { id: `stn-${station.getId()}` },
         container,
         async () => {
-          await PageStation.requestPage(station.getId());
+          PageStation.requestPage(station.getId());
         },
       );
     }
