@@ -9,7 +9,7 @@ export class PageStateStationList extends GenericPage {
    * @param {string} [state]
    * @param {string} [stationId]
    */
-  static async createPage(state, stationId) {
+  static async populatePage(state, stationId) {
     if (state) {
       await this.#showState(state, stationId);
     } else {
@@ -17,10 +17,21 @@ export class PageStateStationList extends GenericPage {
     }
   }
 
+  /**
+   * @param {string} [state]
+   * @param {string} [stationId]
+   */
+  static requestPage(state, stationId) {
+    if (state) {
+      this.initiatePageUpdate([state, stationId]);
+    } else {
+      this.initiatePageUpdate();
+    }
+  }
+
   // Internal Methods
 
   static async #showIndex() {
-    this.saveLastPage();
     const main = hdom.removeChildren("main");
 
     await HTMLUtils.showStationListModeSelect(main, "state");
@@ -48,7 +59,6 @@ export class PageStateStationList extends GenericPage {
    * @param {string} [stationId]
    */
   static async #showState(state, stationId) {
-    this.saveLastPage([state, stationId]);
     const main = hdom.removeChildren("main");
 
     hdom.createTextElement(
@@ -73,7 +83,7 @@ export class PageStateStationList extends GenericPage {
         { id: `stn-${station.getId()}` },
         container,
         async () => {
-          await PageStation.createPage(station.getId());
+          await PageStation.requestPage(station.getId());
         },
       );
     }

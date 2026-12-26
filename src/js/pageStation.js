@@ -11,9 +11,7 @@ export class PageStation extends GenericPage {
   /**
    * @param {string} stationId
    */
-  static async createPage(stationId) {
-    this.saveLastPage([stationId]);
-
+  static async populatePage(stationId) {
     const main = hdom.removeChildren("main");
 
     const station = await NOAA.getStationData(stationId);
@@ -31,7 +29,7 @@ export class PageStation extends GenericPage {
       {},
       h1,
       async () =>
-        await PageStateStationList.createPage(
+        PageStateStationList.requestPage(
           state === "" ? "none" : state,
           stationId,
         ),
@@ -102,6 +100,15 @@ export class PageStation extends GenericPage {
     }
     throw new Error();
   }
+
+  /**
+   * @param {string} stationId
+   */
+  static requestPage(stationId) {
+    this.initiatePageUpdate([stationId]);
+  }
+
+  // INTERNAL METHODS
 
   /**
    * @param {string} stationId
