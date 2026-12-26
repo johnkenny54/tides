@@ -5,6 +5,12 @@
   "display": "standalone",
   "icons": [
     {
+      "purpose": "any",
+      "sizes": "1024x1024",
+      "src": "/tides/img/icon-1024x1024.png",
+      "type": "image/png"
+    },
+    {
       "purpose": "maskable",
       "sizes": "1024x1024",
       "src": "/tides/img/icon-1024x1024.png",
