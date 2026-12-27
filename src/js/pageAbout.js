@@ -5,8 +5,10 @@ import { GenericPage } from "./genericPage.js";
 import { MathUtils } from "./mathUtils.js";
 
 export class PageAbout extends GenericPage {
-  static async createPage() {
-    this.saveLastPage();
+  /**
+   * @param {Object<string,string>|undefined} _args
+   */
+  static async populatePage(_args) {
     const main = hdom.removeChildren("main");
 
     hdom.createTextElement("h1", "centered", `Version ${VERSION}`, main);
@@ -45,6 +47,10 @@ export class PageAbout extends GenericPage {
 
     await this.#showCacheInfo(main);
     await this.#showLogInfo(main);
+  }
+
+  static requestPage() {
+    super.initiatePageUpdate();
   }
 
   // INTERNAL METHODS

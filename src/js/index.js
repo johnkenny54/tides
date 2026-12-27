@@ -3,58 +3,54 @@ import { PageNearbyStationList } from "./pageNearbyStationList.js";
 import { PageAbout } from "./pageAbout.js";
 import { Logger } from "./logger.js";
 import { VERSION } from "./version.js";
-import { GenericPage } from "./genericPage.js";
-import { PageStation } from "./pageStation.js";
 import { PageStateStationList } from "./pageStateStationList.js";
-
-/**
- * @typedef {{
- * name:string,
- * lat:number,
- * lng:number
- * }} StationData
- */
+import { PageStation } from "./pageStation.js";
 
 window.onerror = (e) => {
   alert(e);
   Logger.log(e.toString());
+};
+window.onhashchange = async () => {
+  await dispatch();
 };
 
 await registerServiceWorker();
 
 hdom.addEventListener("menu-link-home", "click", async (e) => {
   e.preventDefault();
-  await PageNearbyStationList.createPage();
+  PageNearbyStationList.requestPage();
 });
 hdom.addEventListener("menu-link-about", "click", async (e) => {
   e.preventDefault();
-  await PageAbout.createPage();
+  PageAbout.requestPage();
 });
 
-const lpStr = localStorage.getItem(GenericPage.KEY_LAST_PAGE) ?? "{}";
-let lp;
-try {
-  lp = JSON.parse(lpStr);
-} catch {
-  lp = {};
-}
+await dispatch();
 
-switch (lp.name) {
-  case "PageAbout":
-    await PageAbout.createPage();
-    break;
-  case "PageStateStationList":
-    await PageStateStationList.createPage(
-      lp.args ? lp.args[0] : undefined,
-      lp.args ? lp.args[1] : undefined,
-    );
-    break;
-  case "PageStation":
-    await PageStation.createPage(lp.args[0]);
-    break;
-  default:
-    await PageNearbyStationList.createPage();
-    break;
+async function dispatch() {
+  const lpStr = document.location.hash ?? "#{}";
+  /** @type {{name?:string,args?:Object<string,string>}} */
+  let lp;
+  try {
+    lp = JSON.parse(decodeURI(lpStr.substring(1)));
+  } catch {
+    lp = {};
+  }
+
+  switch (lp.name) {
+    case "PageAbout":
+      await PageAbout.populatePage(lp.args);
+      break;
+    case "PageStateStationList":
+      await PageStateStationList.populatePage(lp.args);
+      break;
+    case "PageStation":
+      await PageStation.populatePage(lp.args);
+      break;
+    default:
+      await PageNearbyStationList.populatePage();
+      break;
+  }
 }
 
 async function registerServiceWorker() {

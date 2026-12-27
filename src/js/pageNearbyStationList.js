@@ -10,17 +10,19 @@ import { PageStateStationList } from "./pageStateStationList.js";
 import { HTMLUtils } from "./htmlUtils.js";
 
 export class PageNearbyStationList extends GenericPage {
-  static async createPage() {
-    this.saveLastPage();
-
+  static async populatePage() {
     navigator.geolocation.getCurrentPosition(
       async (position) => {
         await this.#showNearbyStations(position.coords);
       },
       async () => {
-        await PageStateStationList.createPage();
+        PageStateStationList.requestPage();
       },
     );
+  }
+
+  static requestPage() {
+    this.initiatePageUpdate();
   }
 
   // INTERNAL METHODS
@@ -40,7 +42,7 @@ export class PageNearbyStationList extends GenericPage {
     );
     hdom.addEventListener(link, "click", async (event) => {
       event.preventDefault();
-      await PageStation.createPage(station.getId());
+      PageStation.requestPage(station.getId());
     });
 
     hdom.createTextElement(

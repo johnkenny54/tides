@@ -52,11 +52,8 @@ export class HTMLUtils {
       function createNearbyStationsButton() {
         const parent = hdom.getElement("mode");
         hdom.removeChildren(parent);
-        HTMLUtils.createButton(
-          "Nearby Stations",
-          {},
-          parent,
-          async () => await PageNearbyStationList.createPage(),
+        HTMLUtils.createButton("Nearby Stations", {}, parent, async () =>
+          PageNearbyStationList.requestPage(),
         );
       }
 
@@ -91,11 +88,8 @@ export class HTMLUtils {
     }
 
     if (currentMode !== "state") {
-      HTMLUtils.createButton(
-        "Stations by State",
-        {},
-        eMode,
-        async () => await PageStateStationList.createPage(),
+      HTMLUtils.createButton("Stations by State", {}, eMode, async () =>
+        PageStateStationList.requestPage(),
       );
     }
   }

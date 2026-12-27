@@ -1,10 +1,16 @@
 export class GenericPage {
-  static KEY_LAST_PAGE = "tidy-lastPage";
   /**
-   * @param {any[]} [args]
+   * @param {Object<string,string|undefined>} [args]
    */
-  static saveLastPage(args) {
+  static initiatePageUpdate(args) {
     const pageData = { name: this.name, args: args };
-    localStorage.setItem(this.KEY_LAST_PAGE, JSON.stringify(pageData));
+    document.location.hash = JSON.stringify(pageData);
+  }
+
+  /**
+   * @param {Object<string,string>|undefined} _args
+   */
+  static populatePage(_args) {
+    throw new Error("must be implemented by subclass");
   }
 }

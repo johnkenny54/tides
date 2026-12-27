@@ -6,10 +6,12 @@ import { HTMLUtils } from "./htmlUtils.js";
 
 export class PageStateStationList extends GenericPage {
   /**
-   * @param {string} [state]
-   * @param {string} [stationId]
+   * @param {Object<string,string>|undefined} args
    */
-  static async createPage(state, stationId) {
+  static async populatePage(args) {
+    args = args || {};
+    const state = args["state"];
+    const stationId = args["stationId"];
     if (state) {
       await this.#showState(state, stationId);
     } else {
@@ -17,10 +19,21 @@ export class PageStateStationList extends GenericPage {
     }
   }
 
+  /**
+   * @param {string} [state]
+   * @param {string} [stationId]
+   */
+  static requestPage(state, stationId) {
+    if (state) {
+      this.initiatePageUpdate({ state: state, stationId: stationId });
+    } else {
+      this.initiatePageUpdate();
+    }
+  }
+
   // Internal Methods
 
   static async #showIndex() {
-    this.saveLastPage();
     const main = hdom.removeChildren("main");
 
     await HTMLUtils.showStationListModeSelect(main, "state");
@@ -48,7 +61,6 @@ export class PageStateStationList extends GenericPage {
    * @param {string} [stationId]
    */
   static async #showState(state, stationId) {
-    this.saveLastPage([state, stationId]);
     const main = hdom.removeChildren("main");
 
     hdom.createTextElement(
@@ -73,7 +85,7 @@ export class PageStateStationList extends GenericPage {
         { id: `stn-${station.getId()}` },
         container,
         async () => {
-          await PageStation.createPage(station.getId());
+          PageStation.requestPage(station.getId());
         },
       );
     }
