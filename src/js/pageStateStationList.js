@@ -24,11 +24,10 @@ export class PageStateStationList extends GenericPage {
    * @param {string} [stationId]
    */
   static requestPage(state, stationId) {
-    if (state) {
-      this.initiatePageUpdate({ state: state, stationId: stationId });
-    } else {
-      this.initiatePageUpdate();
-    }
+    this.initiatePageUpdate(
+      "statelist",
+      state ? { state: state, stationId: stationId } : undefined,
+    );
   }
 
   // Internal Methods

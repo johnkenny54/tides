@@ -6,6 +6,10 @@ import { VERSION } from "./version.js";
 import { PageStateStationList } from "./pageStateStationList.js";
 import { PageStation } from "./pageStation.js";
 
+/**
+ * @typedef {"about" | "nearby" | "station" | "statelist"} PageID
+ */
+
 window.onerror = (e) => {
   alert(e);
   Logger.log(e.toString());
@@ -29,7 +33,7 @@ await dispatch();
 
 async function dispatch() {
   const lpStr = document.location.hash ?? "#{}";
-  /** @type {{name?:string,args?:Object<string,string>}} */
+  /** @type {{name?:PageID,args?:Object<string,string>}} */
   let lp;
   try {
     lp = JSON.parse(decodeURI(lpStr.substring(1)));
@@ -38,13 +42,13 @@ async function dispatch() {
   }
 
   switch (lp.name) {
-    case "PageAbout":
+    case "about":
       await PageAbout.populatePage(lp.args);
       break;
-    case "PageStateStationList":
+    case "statelist":
       await PageStateStationList.populatePage(lp.args);
       break;
-    case "PageStation":
+    case "station":
       await PageStation.populatePage(lp.args);
       break;
     default:

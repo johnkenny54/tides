@@ -22,7 +22,7 @@ export class PageNearbyStationList extends GenericPage {
   }
 
   static requestPage() {
-    this.initiatePageUpdate();
+    this.initiatePageUpdate("nearby");
   }
 
   // INTERNAL METHODS
