@@ -109,7 +109,7 @@ export class PageStation extends GenericPage {
    * @param {string} stationId
    */
   static requestPage(stationId) {
-    this.initiatePageUpdate({ stationId: stationId });
+    this.initiatePageUpdate("station", { stationId: stationId });
   }
 
   // INTERNAL METHODS

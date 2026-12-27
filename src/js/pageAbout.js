@@ -50,7 +50,7 @@ export class PageAbout extends GenericPage {
   }
 
   static requestPage() {
-    super.initiatePageUpdate();
+    this.initiatePageUpdate("about");
   }
 
   // INTERNAL METHODS
